@@ -6,6 +6,8 @@
  * statically trace newrelic's package graph (README.md / security-agent).
  */
 export async function registerNewRelic() {
+  // The agent expects a long-lived process. Vercel functions are not one.
+  if (process.env.VERCEL) return;
   if (!process.env.NEW_RELIC_LICENSE_KEY?.trim()) return;
 
   process.env.NEW_RELIC_NO_CONFIG_FILE ??= "true";
