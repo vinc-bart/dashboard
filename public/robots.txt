@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /api/
+Disallow: /monitoring
+Disallow: /fr/dashboard
+Disallow: /en/dashboard
+Disallow: /es/dashboard
