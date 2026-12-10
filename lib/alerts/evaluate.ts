@@ -55,7 +55,8 @@ async function fetchVelibStationChunk(velib: DatasetConfig, chunk: string[]) {
       host: velib.host,
       select: "stationcode,numbikesavailable",
     },
-    velib.revalidate,
+    // Hourly cron never reuses the 60s data cache, and the write still fills it.
+    0,
   );
   if (!result.ok) {
     throw new Error(result.error ?? "opendata");

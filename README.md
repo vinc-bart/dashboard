@@ -54,7 +54,7 @@ The command refuses to run when `NODE_ENV=production`, when `TURSO_DATABASE_URL`
 
 `pnpm test` and `pnpm lint` before pushing. `pnpm test` is Vitest: helper unit tests, i18n key parity, the Open Data records API, favorite/profile actions against a temp SQLite file, and a few Testing Library checks. After `pnpm build`, `pnpm test:e2e` runs Playwright smokes (landing, locale switch, login error, seeded dashboard, Nature tabs, Vélib’ filter/favorites, profile save) plus axe on landing, login, and dashboard. First time locally: `pnpm exec playwright install --with-deps chromium`.
 
-Dependabot opens weekly PRs for npm and GitHub Actions. CI runs `pnpm audit` as a warning (it does not fail the job). [`.github/workflows/uptime.yml`](.github/workflows/uptime.yml) curls [dashboard.vvbb.fr/fr](https://dashboard.vvbb.fr/fr) every hour; a failed run is the alert.
+Dependabot opens weekly PRs for npm and GitHub Actions. CI runs `pnpm audit` as a warning (it does not fail the job). [`.github/workflows/uptime.yml`](.github/workflows/uptime.yml) curls [dashboard.vvbb.fr/api/health](https://dashboard.vvbb.fr/api/health) every 6 hours; a failed run is the alert.
 
 ## Lighthouse
 
@@ -123,10 +123,20 @@ Local, CI, and the Docker image still use a SQLite file. The image entrypoint `c
 
 4. Add custom domain `dashboard.vvbb.fr` on the Vercel project.
 5. At OVH (DNS zone `vvbb.fr`): `CNAME` name `dashboard` → `cname.vercel-dns.com`. Wait for SSL.
-6. Add the same `CRON_SECRET` as a GitHub Actions repository secret so `.github/workflows/alerts-cron.yml` can POST every 10 minutes.
+6. Add the same `CRON_SECRET` as a GitHub Actions repository secret so `.github/workflows/alerts-cron.yml` can POST once an hour.
 7. Optional monitoring:
-   - **UptimeRobot:** HTTP(s) monitor on `https://dashboard.vvbb.fr/api/health` every 5 minutes (email on failure). No app secret.
-   - **healthchecks.io:** create a check (period 10 minutes), set `HEALTHCHECKS_PING_URL` on Vercel to the check’s ping URL.
+   - **UptimeRobot:** HTTP(s) monitor on `https://dashboard.vvbb.fr/robots.txt` (a static file, so it does not invoke a function). Email on failure. No app secret. Do not point it at `/api/health`.
+   - **healthchecks.io:** create a check (period 1 hour), set `HEALTHCHECKS_PING_URL` on Vercel to the check’s ping URL.
    - **SonarQube Cloud:** set GitHub secrets `SONAR_TOKEN` and `SONAR_ORGANIZATION`; the Sonar workflow skips until both exist.
+
+### Fluid Active CPU
+
+The Hobby allowance is 4 hours of Fluid Active CPU over 30 days, about 8 minutes a day. The alerts cron (once an hour) and the uptime check (every 6 hours, on `/api/health`) are the scheduled calls. When Vercel emails that usage has reached 75%, disable the **Alerts cron** workflow until the costly route is clear:
+
+```bash
+gh workflow disable "Alerts cron"
+```
+
+Turn it back on with `gh workflow enable "Alerts cron"` after the fix is on `main`. On the Vercel project, enable Bot Protection and block AI bots in Firewall (both free), and delete `NEW_RELIC_LICENSE_KEY` and `DATA_DIR` from production: Turso does not use `DATA_DIR`, and the agent does not start when `VERCEL` is set.
 
 Signup and 2FA emails need a verified Resend domain. Vélib’ alert e-mails use the same mailer.
