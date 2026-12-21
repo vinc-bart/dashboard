@@ -44,13 +44,13 @@ describe("NotificationProvider", () => {
     expect(screen.getByRole("region", { name: "Notifications" })).toBeInTheDocument();
   });
 
-  it("shows a status toast with aria-live polite", async () => {
+  it("shows a status toast in the polite notifications region", async () => {
     const user = userEvent.setup();
     renderStack();
     await user.click(screen.getByRole("button", { name: "status" }));
-    const toast = screen.getByRole("status");
-    expect(toast).toHaveTextContent("Profil enregistré.");
-    expect(toast).toHaveAttribute("aria-live", "polite");
+    const region = screen.getByRole("region", { name: "Notifications" });
+    expect(region).toHaveAttribute("aria-live", "polite");
+    expect(region).toHaveTextContent("Profil enregistré.");
   });
 
   it("shows a danger toast as role=alert", async () => {
@@ -66,8 +66,8 @@ describe("NotificationProvider", () => {
     const user = userEvent.setup();
     renderStack();
     await user.click(screen.getByRole("button", { name: "status" }));
-    expect(screen.getByRole("status")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Fermer la notification" }));
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByText("Profil enregistré.")).toBeInTheDocument();
+    await user.click(screen.getByLabelText("Fermer la notification"));
+    expect(screen.queryByText("Profil enregistré.")).not.toBeInTheDocument();
   });
 });
