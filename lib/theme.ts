@@ -43,7 +43,9 @@ export function applyThemeClass(
   const dark = themeIsDark(theme, prefersDark);
   document.documentElement.classList.toggle("dark", dark);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  else document.documentElement.removeAttribute("data-theme");
 }
 
 /** Runs before paint so the first frame matches the cookie / system preference. */
-export const THEME_SCRIPT = `(function(){try{var t="system";var m=document.cookie.match(/(?:^|; )theme=([^;]*)/);if(m)t=decodeURIComponent(m[1]);if(t!=="light"&&t!=="dark")t="system";var dark=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",dark);document.documentElement.style.colorScheme=dark?"dark":"light";}catch(e){}})();`;
+export const THEME_SCRIPT = `(function(){try{var t="system";var m=document.cookie.match(/(?:^|; )theme=([^;]*)/);if(m)t=decodeURIComponent(m[1]);if(t!=="light"&&t!=="dark")t="system";var dark=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",dark);document.documentElement.style.colorScheme=dark?"dark":"light";if(dark)document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");}catch(e){}})();`;

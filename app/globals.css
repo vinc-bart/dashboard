@@ -16,9 +16,33 @@
   --heading: var(--navy);
   --background: var(--ground);
   --foreground: var(--ink);
+
+  --ds-color-accent: var(--accent);
+  --ds-color-accent-hover: #a50e26;
+  --ds-color-accent-contrast: #ffffff;
+  --ds-color-surface: var(--paper);
+  --ds-color-surface-muted: var(--ground);
+  --ds-color-border: var(--line);
+  --ds-color-text: var(--ink);
+  --ds-color-text-muted: var(--muted);
+  --ds-color-danger: var(--danger);
+  --ds-color-danger-hover: #a50e26;
+  --ds-color-danger-contrast: #ffffff;
+  --ds-color-success: #1a7f37;
+  --ds-color-warning: #9a6700;
+  --ds-color-info: var(--navy);
+  --ds-color-info-contrast: #ffffff;
+  --ds-radius-sm: 0;
+  --ds-radius-md: 0;
+  --ds-radius-lg: 0;
+  --ds-font-sans: var(--font-ibm-plex-sans), Arial, Helvetica, sans-serif;
+  --ds-control-height-sm: 2.25rem;
+  --ds-control-height-md: 2.75rem;
+  --ds-control-height-lg: 3rem;
 }
 
-.dark {
+.dark,
+[data-theme="dark"] {
   --ground: #12181f;
   --paper: #1a2430;
   --ink: #e8e4d9;
@@ -28,6 +52,22 @@
   --danger: #f4a0a8;
   --background: var(--ground);
   --foreground: var(--ink);
+
+  --ds-color-accent: var(--accent);
+  --ds-color-accent-hover: #e23a52;
+  --ds-color-accent-contrast: #ffffff;
+  --ds-color-surface: var(--paper);
+  --ds-color-surface-muted: var(--ground);
+  --ds-color-border: var(--line);
+  --ds-color-text: var(--ink);
+  --ds-color-text-muted: var(--muted);
+  --ds-color-danger: var(--danger);
+  --ds-color-danger-hover: #f4a0a8;
+  --ds-color-danger-contrast: #12141a;
+  --ds-color-success: #3fb950;
+  --ds-color-warning: #d29922;
+  --ds-color-info: #9aa3ad;
+  --ds-color-info-contrast: #12141a;
 }
 
 @theme inline {
@@ -155,4 +195,81 @@ a {
 select option {
   color: #12141a;
   background-color: #ffffff;
+}
+
+.ds-page-title,
+.ds-section-title,
+.ds-kpi__value {
+  font-family: var(--font-newsreader), Georgia, "Times New Roman", serif;
+}
+
+.ds-page-title {
+  color: var(--heading);
+}
+
+.ds-section-title {
+  color: var(--heading);
+}
+
+.ds-section-title--invert {
+  color: #ffffff;
+}
+
+.ds-kpi__label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ds-kpi__value {
+  font-size: 2.25rem;
+  letter-spacing: -0.025em;
+  color: var(--heading);
+}
+
+.ds-label {
+  color: var(--heading);
+}
+
+.ds-button--secondary {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}
+
+.ds-button--secondary:hover:not(:disabled) {
+  background: var(--navy-2);
+  border-color: var(--navy-2);
+}
+
+.ds-button--ghost {
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.ds-button--ghost:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--heading) 40%, transparent);
+  background: var(--paper);
+}
+
+/* Landing hero ghost sits on navy. Unlayered DS CSS otherwise beats Tailwind utilities. */
+.ds-button--ghost.text-white {
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.25);
+  color: #ffffff;
+}
+
+.ds-button--ghost.text-white:hover:not(:disabled) {
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.5);
+}
+
+.ds-card.panel-lift {
+  box-shadow: 0 12px 32px -22px rgba(15, 28, 42, 0.55);
+}
+
+.ds-card.border-white\/15 {
+  border-color: rgb(255 255 255 / 0.15);
 }
