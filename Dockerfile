@@ -1,6 +1,6 @@
 FROM node:22-bookworm-slim AS base
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends g++ make python3 \
+  && apt-get install -y --no-install-recommends g++ make python3 git ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -9,7 +9,12 @@ RUN corepack enable
 FROM base AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY scripts/setup-private-git.sh ./scripts/setup-private-git.sh
+# Private github:vinc-bart/design-system. Pass a read token at build time:
+# docker build --build-arg DESIGN_SYSTEM_READ_TOKEN=...
+ARG DESIGN_SYSTEM_READ_TOKEN
+RUN DESIGN_SYSTEM_READ_TOKEN="$DESIGN_SYSTEM_READ_TOKEN" sh scripts/setup-private-git.sh \
+  && pnpm install --frozen-lockfile
 
 FROM base AS builder
 WORKDIR /app

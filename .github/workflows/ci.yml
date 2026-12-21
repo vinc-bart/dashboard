@@ -27,6 +27,10 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Allow private design-system install
+        env:
+          DESIGN_SYSTEM_READ_TOKEN: ${{ secrets.DESIGN_SYSTEM_READ_TOKEN }}
+        run: sh scripts/setup-private-git.sh
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm test
