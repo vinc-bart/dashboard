@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "GIT_CONFIG_GLOBAL=/tmp/design-system-gitconfig sh scripts/setup-private-git.sh && GIT_CONFIG_GLOBAL=/tmp/design-system-gitconfig pnpm install --frozen-lockfile",
   "git": {
     "deploymentEnabled": {
       "dependabot/**": false,
