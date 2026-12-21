@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
-import { Label, Select } from "@/components/ui/input";
+import { Select } from "@/components/ui/input";
 
 export function SqualesStationSelect({
   label,
@@ -15,21 +15,18 @@ export function SqualesStationSelect({
   const router = useRouter();
   return (
     <div className="max-w-sm">
-      <Label htmlFor="squales-station">{label}</Label>
       <Select
-        id="squales-station"
+        label={label}
         value={value}
-        onChange={(event) => {
-          const station = event.target.value;
+        onValueChange={(station) => {
+          if (!station) return;
           router.push(`/dashboard/air?tab=underground&station=${station}`);
         }}
-      >
-        {stations.map((station) => (
-          <option key={station.id} value={station.id}>
-            {station.label}
-          </option>
-        ))}
-      </Select>
+        options={stations.map((station) => ({
+          value: station.id,
+          label: station.label,
+        }))}
+      />
     </div>
   );
 }

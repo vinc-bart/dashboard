@@ -73,17 +73,15 @@ export function ContactForm() {
         />
       </div>
       <div>
-        <Label htmlFor="topic">{t("topic")}</Label>
-        <Select id="topic" name="topic" required defaultValue="">
-          <option value="" disabled>
-            {t("topicPlaceholder")}
-          </option>
-          {CONTACT_TOPICS.map((topic) => (
-            <option key={topic} value={topic}>
-              {t(`topics.${topic}`)}
-            </option>
-          ))}
-        </Select>
+        <Select
+          name="topic"
+          label={t("topic")}
+          placeholder={t("topicPlaceholder")}
+          options={CONTACT_TOPICS.map((topic) => ({
+            value: topic,
+            label: t(`topics.${topic}`),
+          }))}
+        />
       </div>
       <div>
         <Label htmlFor="message">{t("message")}</Label>

@@ -65,22 +65,21 @@ export function CompareDistrictPanel({
       </div>
       {open ? (
         <>
-          <label className="block text-sm text-muted">
-            {t("district")}
+          <div className="max-w-xs">
             <Select
-              className="mt-1 max-w-xs"
+              label={t("district")}
               value={district}
-              onChange={(event) => setDistrict(event.target.value)}
-            >
-              <option value="">{t("pick")}</option>
-              {ARRONDISSEMENTS.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {formatDistrictOrdinal(item.code, locale)}
-                </option>
-              ))}
-              <option value="montreuil">{tCommon("montreuil")}</option>
-            </Select>
-          </label>
+              placeholder={t("pick")}
+              onValueChange={(value) => setDistrict(value ?? "")}
+              options={[
+                ...ARRONDISSEMENTS.map((item) => ({
+                  value: item.code,
+                  label: formatDistrictOrdinal(item.code, locale),
+                })),
+                { value: "montreuil", label: tCommon("montreuil") },
+              ]}
+            />
+          </div>
           {query.isError ? (
             <p className="text-sm text-danger">{tCommon("opendataDown")}</p>
           ) : null}
