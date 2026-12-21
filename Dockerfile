@@ -12,6 +12,7 @@ FROM base AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY scripts/setup-private-git.sh ./scripts/setup-private-git.sh
+COPY scripts/ensure-design-system-types.mjs ./scripts/ensure-design-system-types.mjs
 # Private github:vinc-bart/design-system. Pass a BuildKit secret, not a build-arg:
 # docker build --secret id=design_system_read_token,env=DESIGN_SYSTEM_READ_TOKEN
 RUN --mount=type=secret,id=design_system_read_token,required=true \
