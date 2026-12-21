@@ -10,6 +10,9 @@ if [ -z "${DESIGN_SYSTEM_READ_TOKEN:-}" ]; then
   exit 1
 fi
 
-git config --global url."https://x-access-token:${DESIGN_SYSTEM_READ_TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
-git config --global url."https://x-access-token:${DESIGN_SYSTEM_READ_TOKEN}@github.com/".insteadOf "git@github.com:"
-git config --global url."https://x-access-token:${DESIGN_SYSTEM_READ_TOKEN}@github.com/".insteadOf "https://github.com/"
+rewrite_url="https://x-access-token:${DESIGN_SYSTEM_READ_TOKEN}@github.com/"
+# git config replaces a key unless --add is used, so keep every insteadOf rule.
+git config --global --unset-all "url.${rewrite_url}.insteadOf" >/dev/null 2>&1 || true
+git config --global --add "url.${rewrite_url}.insteadOf" "ssh://git@github.com/"
+git config --global --add "url.${rewrite_url}.insteadOf" "git@github.com:"
+git config --global --add "url.${rewrite_url}.insteadOf" "https://github.com/"
