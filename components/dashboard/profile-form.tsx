@@ -127,7 +127,7 @@ export function ProfileForm({
           <Select
             label={t("district")}
             value={district || "all"}
-            onValueChange={(value) => setDistrict(!value || value === "all" ? "" : value)}
+            onValueChange={(value: string | null) => setDistrict(!value || value === "all" ? "" : value)}
             options={[
               { value: "all", label: t("allParis") },
               { value: "montreuil", label: t("montreuil") },

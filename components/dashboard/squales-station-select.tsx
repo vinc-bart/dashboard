@@ -18,7 +18,7 @@ export function SqualesStationSelect({
       <Select
         label={label}
         value={value}
-        onValueChange={(station) => {
+        onValueChange={(station: string | null) => {
           if (!station) return;
           router.push(`/dashboard/air?tab=underground&station=${station}`);
         }}

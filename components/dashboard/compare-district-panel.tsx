@@ -70,7 +70,7 @@ export function CompareDistrictPanel({
               label={t("district")}
               value={district}
               placeholder={t("pick")}
-              onValueChange={(value) => setDistrict(value ?? "")}
+              onValueChange={(value: string | null) => setDistrict(value ?? "")}
               options={[
                 ...ARRONDISSEMENTS.map((item) => ({
                   value: item.code,
