@@ -2,22 +2,18 @@ import { Button as DesignSystemButton } from "design-system";
 import { Link } from "@/i18n/navigation";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-const variants = ["primary", "secondary", "ghost"] as const;
-const sizes = ["md", "sm"] as const;
+type ButtonVariant = "primary" | "secondary" | "ghost";
+type ButtonSize = "md" | "sm";
 
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
-  variant?: (typeof variants)[number];
-  size?: (typeof sizes)[number];
+  variant?: ButtonVariant;
+  size?: ButtonSize;
   href?: string;
   className?: string;
   children: ReactNode;
 };
 
-function buttonClassName(
-  variant: (typeof variants)[number],
-  size: (typeof sizes)[number],
-  className: string,
-) {
+function buttonClassName(variant: ButtonVariant, size: ButtonSize, className: string) {
   return ["ds-button", `ds-button--${variant}`, `ds-button--${size}`, "shrink-0", "whitespace-nowrap", className]
     .filter(Boolean)
     .join(" ");
