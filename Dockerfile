@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 FROM node:22-bookworm-slim AS base
 RUN apt-get update \
   && apt-get install -y --no-install-recommends g++ make python3 git ca-certificates \
@@ -10,11 +12,14 @@ FROM base AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY scripts/setup-private-git.sh ./scripts/setup-private-git.sh
-# Private github:vinc-bart/design-system. Pass a read token at build time:
-# docker build --build-arg DESIGN_SYSTEM_READ_TOKEN=...
-ARG DESIGN_SYSTEM_READ_TOKEN
-RUN DESIGN_SYSTEM_READ_TOKEN="$DESIGN_SYSTEM_READ_TOKEN" sh scripts/setup-private-git.sh \
-  && pnpm install --frozen-lockfile
+# Private github:vinc-bart/design-system. Pass a BuildKit secret, not a build-arg:
+# docker build --secret id=design_system_read_token,env=DESIGN_SYSTEM_READ_TOKEN
+RUN --mount=type=secret,id=design_system_read_token,required=true \
+  GIT_CONFIG_GLOBAL=/tmp/design-system-gitconfig \
+  DESIGN_SYSTEM_READ_TOKEN="$(cat /run/secrets/design_system_read_token)" \
+  sh scripts/setup-private-git.sh \
+  && GIT_CONFIG_GLOBAL=/tmp/design-system-gitconfig pnpm install --frozen-lockfile \
+  && rm -f /tmp/design-system-gitconfig
 
 FROM base AS builder
 WORKDIR /app
