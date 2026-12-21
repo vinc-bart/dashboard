@@ -53,7 +53,7 @@ Each theme page follows the same layout: KPI strip, map and/or chart, searchable
 - **Maps:** Leaflet + CARTO basemaps (`NEXT_PUBLIC_CARTO_API_KEY`, free key from [carto.com/basemaps/apikey](https://carto.com/basemaps/apikey/)). Trees/chantiers fetched by **bounding box**, never all 200k trees at once
 - **Charts:** Recharts
 - **Client data:** TanStack Query for dashboard browser refetches (bbox map, live Vélib', search, favorites, alerts, events)
-- **UI:** Tailwind 4 + small shared primitives (button, input, card, table)
+- **UI:** Tailwind 4 + `design-system` primitives (`github:vinc-bart/design-system#v0.2.0`) via `components/ui` adapters. Paris tokens in `app/globals.css` remap `--ds-*` (navy, paper, red accent, square geometry).
 
 Read Next.js 16 guides under `node_modules/next/dist/docs/` before implementing caching, `proxy.ts`, and server functions.
 

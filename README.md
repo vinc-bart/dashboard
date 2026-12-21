@@ -14,6 +14,8 @@ docker compose up -d mailpit
 cp .env.example .env.local
 ```
 
+`pnpm install` clones the private [`design-system`](https://github.com/vinc-bart/design-system) package (`v0.2.0`). Local machines need SSH access to that repo. GitHub Actions, Docker, and Vercel need a read token in `DESIGN_SYSTEM_READ_TOKEN` (repository secret / build arg / Vercel env). Without it, `pnpm install --frozen-lockfile` cannot fetch the package.
+
 Set `BETTER_AUTH_SECRET` in `.env.local` (`openssl rand -base64 32`). Keep `MAILER_PROVIDER=mailpit`, or set `MAILER_PROVIDER=console` to print mail in the dev terminal instead of starting Docker. For the map, paste the same free CARTO key into `NEXT_PUBLIC_CARTO_API_KEY` (see Production). Then:
 
 ```bash
@@ -118,6 +120,7 @@ Local, CI, and the Docker image still use a SQLite file. The image entrypoint `c
    | `NEW_RELIC_LICENSE_KEY` | optional; leave empty on Vercel (the agent expects a long-lived process) |
    | `HEALTHCHECKS_PING_URL` | optional; healthchecks.io ping URL for the alerts cron |
    | `NEXT_PUBLIC_CARTO_API_KEY` | free CARTO basemap key ([request](https://carto.com/basemaps/apikey/)); same value as `.env.local`. Inlined at build time — redeploy after setting it |
+   | `DESIGN_SYSTEM_READ_TOKEN` | GitHub token with read access to private `vinc-bart/design-system`. Required at install time on Vercel, CI, and Docker. Also add the same value as a GitHub Actions repository secret. |
 
    Empty observability variables leave each tool disabled. The app builds and runs without them. `DATA_DIR` is unused when `TURSO_DATABASE_URL` is set.
 
