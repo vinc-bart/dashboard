@@ -125,12 +125,11 @@ export function ProfileForm({
         </div>
         <div>
           <Select
-            name="arrondissement"
             label={t("district")}
-            value={district}
-            onValueChange={(value) => setDistrict(value ?? "")}
+            value={district || "all"}
+            onValueChange={(value) => setDistrict(!value || value === "all" ? "" : value)}
             options={[
-              { value: "", label: t("allParis") },
+              { value: "all", label: t("allParis") },
               { value: "montreuil", label: t("montreuil") },
               ...ARRONDISSEMENTS.map((item) => ({
                 value: item.code,
@@ -138,6 +137,7 @@ export function ProfileForm({
               })),
             ]}
           />
+          <input type="hidden" name="arrondissement" value={district} />
         </div>
         {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
         <Button type="submit" disabled={pending}>
