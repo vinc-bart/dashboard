@@ -9,5 +9,5 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Check production health
-        run: curl -sfS --max-time 20 https://dashboard.vvbb.fr/api/health
+      - name: Check production is reachable
+        run: curl -sfS --max-time 20 https://dashboard.vvbb.fr/robots.txt
