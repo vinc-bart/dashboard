@@ -124,21 +124,20 @@ export function ProfileForm({
           />
         </div>
         <div>
-          <Label htmlFor="arrondissement">{t("district")}</Label>
           <Select
-            id="arrondissement"
-            name="arrondissement"
-            value={district}
-            onChange={(event) => setDistrict(event.target.value)}
-          >
-            <option value="">{t("allParis")}</option>
-            <option value="montreuil">{t("montreuil")}</option>
-            {ARRONDISSEMENTS.map((item) => (
-              <option key={item.code} value={item.code}>
-                {formatDistrictOrdinal(item.code, locale as AppLocale)} — {item.zip}
-              </option>
-            ))}
-          </Select>
+            label={t("district")}
+            value={district || "all"}
+            onValueChange={(value: string | null) => setDistrict(!value || value === "all" ? "" : value)}
+            options={[
+              { value: "all", label: t("allParis") },
+              { value: "montreuil", label: t("montreuil") },
+              ...ARRONDISSEMENTS.map((item) => ({
+                value: item.code,
+                label: `${formatDistrictOrdinal(item.code, locale as AppLocale)} — ${item.zip}`,
+              })),
+            ]}
+          />
+          <input type="hidden" name="arrondissement" value={district} />
         </div>
         {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
         <Button type="submit" disabled={pending}>

@@ -17,18 +17,24 @@ export function ContactForm() {
   const t = useTranslations("Contact");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [topic, setTopic] = useState("");
   const [sent, setSent] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const selectedTopic = topic || formString(form, "topic");
     setError(null);
+    if (!selectedTopic) {
+      setError(t("topicRequired"));
+      return;
+    }
     setPending(true);
     try {
       const result = await submitContact({
         name: formString(form, "name"),
         email: formString(form, "email"),
-        topic: formString(form, "topic"),
+        topic: selectedTopic,
         message: formString(form, "message"),
         website: formString(form, "website"),
       });
@@ -73,17 +79,21 @@ export function ContactForm() {
         />
       </div>
       <div>
-        <Label htmlFor="topic">{t("topic")}</Label>
-        <Select id="topic" name="topic" required defaultValue="">
-          <option value="" disabled>
-            {t("topicPlaceholder")}
-          </option>
-          {CONTACT_TOPICS.map((topic) => (
-            <option key={topic} value={topic}>
-              {t(`topics.${topic}`)}
-            </option>
-          ))}
-        </Select>
+        <Select
+          name="topic"
+          label={t("topic")}
+          placeholder={t("topicPlaceholder")}
+          value={topic}
+          invalid={error === t("topicRequired")}
+          onValueChange={(value: string | null) => {
+            setTopic(value ?? "");
+            if (value) setError(null);
+          }}
+          options={CONTACT_TOPICS.map((item) => ({
+            value: item,
+            label: t(`topics.${item}`),
+          }))}
+        />
       </div>
       <div>
         <Label htmlFor="message">{t("message")}</Label>

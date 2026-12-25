@@ -1,26 +1,23 @@
+import { Button as DesignSystemButton } from "design-system";
 import { Link } from "@/i18n/navigation";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-const variants = {
-  primary:
-    "bg-accent text-white hover:bg-[#a50e26] disabled:bg-[#d9a3ad]",
-  secondary:
-    "bg-navy text-white hover:bg-navy-2 disabled:bg-[#7a8794]",
-  ghost:
-    "border border-line bg-paper text-ink hover:border-heading/40 disabled:opacity-50",
-} as const;
+type ButtonVariant = "primary" | "secondary" | "ghost";
+type ButtonSize = "md" | "sm";
 
-const sizes = {
-  md: "h-11 px-5 text-sm",
-  sm: "h-9 px-3 text-xs",
-} as const;
-
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: keyof typeof variants;
-  size?: keyof typeof sizes;
+type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
   href?: string;
+  className?: string;
   children: ReactNode;
 };
+
+function buttonClassName(variant: ButtonVariant, size: ButtonSize, className: string) {
+  return ["ds-button", `ds-button--${variant}`, `ds-button--${size}`, "shrink-0", "whitespace-nowrap", className]
+    .filter(Boolean)
+    .join(" ");
+}
 
 export function Button({
   variant = "primary",
@@ -28,19 +25,25 @@ export function Button({
   href,
   className = "",
   children,
+  type = "button",
   ...props
 }: Props) {
-  const classes = `inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-none font-medium transition duration-150 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${sizes[size]} ${variants[variant]} ${className}`;
   if (href) {
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} className={buttonClassName(variant, size, className)}>
         {children}
       </Link>
     );
   }
   return (
-    <button className={classes} {...props}>
+    <DesignSystemButton
+      variant={variant}
+      size={size}
+      className={className}
+      type={type}
+      {...props}
+    >
       {children}
-    </button>
+    </DesignSystemButton>
   );
 }

@@ -1,6 +1,8 @@
+# syntax=docker/dockerfile:1
+
 FROM node:22-bookworm-slim AS base
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends g++ make python3 \
+  && apt-get install -y --no-install-recommends g++ make python3 git ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -9,7 +11,16 @@ RUN corepack enable
 FROM base AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY scripts/setup-private-git.sh ./scripts/setup-private-git.sh
+COPY scripts/ensure-design-system-types.mjs ./scripts/ensure-design-system-types.mjs
+# Private github:vinc-bart/design-system. Pass a BuildKit secret, not a build-arg:
+# docker build --secret id=design_system_read_token,env=DESIGN_SYSTEM_READ_TOKEN
+RUN --mount=type=secret,id=design_system_read_token,required=true \
+  GIT_CONFIG_GLOBAL=/tmp/design-system-gitconfig \
+  DESIGN_SYSTEM_READ_TOKEN="$(cat /run/secrets/design_system_read_token)" \
+  sh scripts/setup-private-git.sh \
+  && GIT_CONFIG_GLOBAL=/tmp/design-system-gitconfig pnpm install --frozen-lockfile \
+  && rm -f /tmp/design-system-gitconfig
 
 FROM base AS builder
 WORKDIR /app
