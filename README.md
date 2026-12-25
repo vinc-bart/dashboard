@@ -54,7 +54,7 @@ The command refuses to run when `NODE_ENV=production`, when `TURSO_DATABASE_URL`
 
 `pnpm test` and `pnpm lint` before pushing. `pnpm test` is Vitest: helper unit tests, i18n key parity, the Open Data records API, favorite/profile actions against a temp SQLite file, and a few Testing Library checks. After `pnpm build`, `pnpm test:e2e` runs Playwright smokes (landing, locale switch, login error, seeded dashboard, Nature tabs, Vélib’ filter/favorites, profile save) plus axe on landing, login, and dashboard. First time locally: `pnpm exec playwright install --with-deps chromium`.
 
-Dependabot opens weekly PRs for npm and GitHub Actions. CI runs `pnpm audit` as a warning (it does not fail the job). [`.github/workflows/uptime.yml`](.github/workflows/uptime.yml) curls [dashboard.vvbb.fr/api/health](https://dashboard.vvbb.fr/api/health) every 6 hours; a failed run is the alert.
+Dependabot opens weekly PRs for npm and GitHub Actions. CI runs `pnpm audit` as a warning (it does not fail the job). Patch and minor Dependabot PRs auto-merge after the required `check` job passes ([`.github/workflows/dependabot-auto-merge.yml`](.github/workflows/dependabot-auto-merge.yml)). Major updates stay open for review. [`.github/workflows/uptime.yml`](.github/workflows/uptime.yml) curls [dashboard.vvbb.fr/robots.txt](https://dashboard.vvbb.fr/robots.txt) every 6 hours; a failed run is the alert. That static file does not invoke a Vercel function.
 
 ## Lighthouse
 
@@ -131,7 +131,9 @@ Local, CI, and the Docker image still use a SQLite file. The image entrypoint `c
 
 ### Fluid Active CPU
 
-The Hobby allowance is 4 hours of Fluid Active CPU over 30 days, about 8 minutes a day. The alerts cron (once an hour) and the uptime check (every 6 hours, on `/api/health`) are the scheduled calls. When Vercel emails that usage has reached 75%, disable the **Alerts cron** workflow until the costly route is clear:
+Vercel builds production from `main` only after a human merge. Dependabot branch previews are off (`git.deploymentEnabled` in [`vercel.json`](vercel.json)), and [`scripts/vercel-ignore-build.sh`](scripts/vercel-ignore-build.sh) skips the production build when the merge commit is a Dependabot update. After a batch of auto-merged dependency PRs, ship them with the next feature merge, or Redeploy the latest `main` commit from the Vercel dashboard and uncheck **Use project's Ignore Build Step**. Human pull requests still get a preview URL.
+
+The Hobby allowance is 4 hours of Fluid Active CPU over 30 days, about 8 minutes a day. The alerts cron (once an hour) and the uptime check (every 6 hours, on `/robots.txt`) are the scheduled calls. When Vercel emails that usage has reached 75%, disable the **Alerts cron** workflow until the costly route is clear:
 
 ```bash
 gh workflow disable "Alerts cron"
